@@ -1,0 +1,118 @@
+---
+title: 'Add zoom and pan effects to slides'
+description: 'Apply keyframe zoom and pan effects to slides using fixed coordinate targets or cursor tracking, with 15 easing curves and configurable damping.'
+---
+
+Origami AI's zoom system lets you define precise camera moves on each slide using a keyframe model. You can zoom in on a fixed point of interest, follow recorded cursor movement in real time, or let Auto Zoom detect idle periods and zoom in automatically. Every zoom transition supports a full set of easing curves and configurable smoothing to keep motion looking polished.
+
+## Zoom types
+
+Each zoom keyframe has a `type` property that determines how the camera target is resolved at render time.
+
+### `fixed`
+
+The camera zooms toward a specific `(targetX, targetY)` coordinate expressed as normalized values between `0` and `1`, where `(0, 0)` is the top-left corner and `(1, 1)` is the bottom-right corner. Use `fixed` zoom when you want to highlight a specific UI element, diagram, or area of the slide at a known position.
+
+### `cursor`
+
+The camera follows the recorded cursor position from the slide's `cursorTrack` data. At each frame, Origami AI interpolates the cursor's `(x, y)` position from the tracking array and uses it as the zoom target. The `cursorDamping` property controls how tightly the camera follows sudden cursor jumps — higher values produce smoother, more cinematic motion.
+
+<Tip>
+  Use the `cursor` zoom type with recordings that include natural mouse movement to create zoom effects that feel like a professional screencaster manually guiding the viewer's attention. The damping factor prevents jarring snaps when the cursor moves quickly across the screen.
+</Tip>
+
+## Zoom keyframe interface
+
+```typescript
+interface ZoomKeyframe {
+  id: string;
+  timestampStartSeconds: number;   // when the zoom begins, in seconds from slide start
+  durationSeconds: number;         // transition duration in seconds
+  type: 'fixed' | 'cursor';       // target resolution strategy
+  targetX?: number;                // normalized X target (0–1), used for 'fixed' type
+  targetY?: number;                // normalized Y target (0–1), used for 'fixed' type
+  zoomLevel: number;               // magnification factor (1 = no zoom, 2 = 2× zoom)
+  easing?: EasingType;             // transition easing curve
+  transitionSmoothing?: number;    // damping factor for position transitions (0.01–0.35)
+  cursorDamping?: number;          // damping factor for cursor-follow smoothing (0.01–0.35)
+  autoZoomOut?: boolean;           // if true, returns to zoomLevel 1 after this keyframe
+}
+```
+
+## Easing options
+
+The `easing` property accepts any of the following named curves:
+
+| Value | Behavior |
+|---|---|
+| `linear` | Constant speed, no acceleration |
+| `easeInQuad` | Starts slow, accelerates (quadratic) |
+| `easeOutQuad` | Starts fast, decelerates (quadratic) |
+| `easeInOutQuad` | Slow start and end, fast middle |
+| `easeInCubic` | Starts slow, accelerates (cubic) |
+| `easeOutCubic` | Starts fast, decelerates (cubic) |
+| `easeInOutCubic` | Smooth slow-fast-slow (cubic) |
+| `easeInQuart` | Starts very slow, aggressive acceleration |
+| `easeOutQuart` | Aggressive deceleration into position |
+| `easeInOutQuart` | Pronounced slow-fast-slow |
+| `easeInExpo` | Exponential acceleration from rest |
+| `easeOutExpo` | Exponential deceleration to rest |
+| `easeInOutExpo` | Sharp exponential in and out |
+| `easeOutElastic` | Slight overshoot with spring-back |
+| `easeOutBounce` | Energetic bounce at the end of the transition |
+
+When no `easing` is specified, the zoom defaults to `linear`.
+
+## Auto Zoom
+
+Auto Zoom analyzes the slide's cursor tracking and interaction data to detect idle periods — moments where the cursor is relatively still. During idle periods, it automatically inserts a zoom-in keyframe. When activity resumes, a zoom-out keyframe returns the camera to full view.
+
+Auto Zoom is configured through `autoZoomConfig` on the slide:
+
+```typescript
+interface AutoZoomConfig {
+  enabled: boolean;
+  minIdleDurationMs?: number;     // minimum idle time before zooming in (default: 2000 ms)
+  minCursorMovement?: number;     // maximum cursor movement to classify as idle (default: 0.015 normalized)
+  zoomOutLevel?: number;          // zoom level to return to after idle (default: 1.0)
+  transitionDurationMs?: number;  // duration of auto-generated zoom transitions (default: 500 ms)
+}
+```
+
+Auto Zoom generates keyframes at render time using `generateAutoZoomKeyframes`. The generated keyframes are merged with any manually defined zoom keyframes you have added, giving you full control over specific moments while letting Auto Zoom handle the rest.
+
+## Slide zoom configuration
+
+A complete example of a slide with both a fixed zoom keyframe and Auto Zoom enabled:
+
+```typescript
+const slide = {
+  // ... other slide properties
+  zooms: [
+    {
+      id: 'zoom-intro',
+      timestampStartSeconds: 3,
+      durationSeconds: 0.5,
+      type: 'fixed',
+      targetX: 0.72,
+      targetY: 0.35,
+      zoomLevel: 2.2,
+      easing: 'easeOutCubic',
+      transitionSmoothing: 0.08,
+      autoZoomOut: true,
+    }
+  ],
+  cursorTrack: [
+    { timeMs: 0, x: 0.5, y: 0.5 },
+    { timeMs: 1500, x: 0.72, y: 0.35 },
+    // ...
+  ],
+  autoZoomConfig: {
+    enabled: true,
+    minIdleDurationMs: 2000,
+    minCursorMovement: 0.015,
+    zoomOutLevel: 1.0,
+    transitionDurationMs: 500,
+  }
+};
+```

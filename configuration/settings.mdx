@@ -1,0 +1,71 @@
+---
+title: 'Configure Origami AI settings'
+description: 'Control general behavior, API credentials, TTS quantization, local WebLLM, and AI prompt customization through the five settings groups in Origami AI.'
+---
+
+Origami AI's settings panel organizes every configurable option into five groups: **General**, **TTS Model**, **WebLLM**, **API**, and **AI Prompt**. Open the settings panel from the application toolbar to configure the behavior that applies across all projects. Changes take effect immediately unless noted otherwise.
+
+## Settings groups
+
+<AccordionGroup>
+  <Accordion title="General">
+    General settings control default behavior applied to new uploads and global playback options.
+
+    | Setting | Description |
+    |---|---|
+    | **Enable Global Defaults for new uploads** | When enabled, the transition, music, and volume defaults below are automatically applied to every new PDF upload. |
+    | **Intro Fade In** | Toggle whether the first slide fades in at the start of the video. |
+    | **Intro Fade Length (seconds)** | Duration of the intro fade-in effect in seconds. |
+    | **Post-Audio Delay (seconds)** | Silence added after the narration audio ends on each slide before the next transition begins. |
+    | **Audio Normalization** | Normalize audio levels across all slides to reduce volume inconsistency between generated TTS clips. |
+    | **Recording Countdown** | Show a countdown timer before screen recording begins. |
+    | **Default Transition** | The transition applied between slides when no per-slide override is set. Options: **Fade**, **Slide**, **Zoom**, **None**. |
+    | **Default Music** | Upload an audio file to use as background music across all slides by default. |
+    | **Default Music Volume** | Set the volume level for the default background music track. |
+  </Accordion>
+
+  <Accordion title="TTS Model">
+    The TTS Model setting controls the quantization level of the Kokoro.js text-to-speech model that runs in your browser.
+
+    | Option | Description |
+    |---|---|
+    | **q4** | 4-bit quantization. Smaller model size, faster load time, and lower memory usage. Recommended for most users. |
+    | **q8** | 8-bit quantization. Larger model size with slightly higher fidelity output at the cost of more memory and longer initial load. |
+
+    Changing the quantization level reloads the TTS worker. Any in-progress audio generation will need to be restarted after switching.
+  </Accordion>
+
+  <Accordion title="WebLLM">
+    WebLLM settings control whether Origami AI uses a locally running language model in the browser for script generation instead of a remote API.
+
+    | Setting | Description |
+    |---|---|
+    | **Enable WebLLM** | Toggle local in-browser AI inference on or off. When disabled, script generation uses the configured API provider. |
+    | **Model selection** | Choose which local model to load. Models are downloaded from the MLC CDN and cached in the browser after first use. |
+    | **Precision filter** | Filter the model list by precision type. **f16** shows only faster, lower-memory models that require `shader-f16` GPU support. **f32** shows more broadly compatible models. **All** shows every available model. |
+
+    For a full list of available models and hardware requirements, see [Set up local AI with WebLLM](/configuration/webllm-setup).
+  </Accordion>
+
+  <Accordion title="API">
+    API settings configure the remote OpenAI-compatible provider used for script generation and video analysis when WebLLM is disabled.
+
+    | Setting | Description |
+    |---|---|
+    | **Base URL** | The base endpoint of your chosen API provider (e.g., `https://api.openai.com/v1`). |
+    | **API Key** | The authentication key for your provider. Keys entered here are stored locally in the browser. |
+    | **Fetch Models** | Click to retrieve the list of available models from the configured provider. The model selector populates after a successful fetch. |
+
+    For provider-specific base URLs and notes on the Analyze Video feature, see [Connect remote AI API providers](/configuration/api-providers).
+  </Accordion>
+
+  <Accordion title="AI Prompt">
+    The AI Prompt settings let you customize the system prompt that controls how the AI transforms slide text into narration scripts.
+
+    | Setting | Description |
+    |---|---|
+    | **Script Fix System Prompt** | The system prompt sent to the LLM when generating or fixing narration scripts. Editing this lets you adjust tone, formatting rules, and content restrictions. |
+
+    The default prompt instructs the model to reconstruct slide fragments into complete spoken sentences without adding fabricated content, headers, or conversational filler. Reset to the default at any time using the reset button.
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,147 @@
+---
+title: 'Troubleshoot common Origami AI issues'
+description: 'Diagnose and fix the most common Origami AI problems, including WebGPU detection failures, FFmpeg.wasm errors, memory issues, and Docker setup problems.'
+---
+
+This page covers the most frequently encountered issues when running Origami AI locally or in Docker. Each section describes the symptom, its root cause, and the steps needed to resolve it.
+
+<AccordionGroup>
+  <Accordion title="WebGPU not detected">
+    Origami AI uses WebGPU for local AI inference. If the browser reports that WebGPU is unavailable, local model execution will be disabled.
+
+    **Steps to resolve:**
+
+    1. Open your browser settings and enable **hardware acceleration** (usually under Advanced or System settings).
+    2. Update your GPU drivers to the latest version available from your GPU manufacturer.
+    3. Use a supported browser: Chrome or Edge 113+, or Safari 18+ on macOS Sonoma.
+    4. In Firefox Nightly, go to `about:config` and set `dom.webgpu.enabled` to `true`.
+
+    If WebGPU remains unavailable after these steps, you can still use Origami AI by configuring a remote OpenAI-compatible API provider in **Settings → API**.
+  </Accordion>
+
+  <Accordion title="Dev server or FFmpeg.wasm errors">
+    FFmpeg.wasm and `SharedArrayBuffer` require specific cross-origin isolation headers that are only set by the Express dev server. Opening `index.html` directly in the browser will not set these headers and will cause both features to fail.
+
+    **Resolution:** Always start the application with:
+
+    ```bash
+    npm run dev
+    ```
+
+    Then open [http://localhost:3000](http://localhost:3000) — do not open the `index.html` file directly from the filesystem.
+  </Accordion>
+
+  <Accordion title="SharedArrayBuffer / COOP/COEP warnings">
+    `SharedArrayBuffer` requires the page to be served with two specific HTTP response headers:
+
+    - `Cross-Origin-Opener-Policy: same-origin`
+    - `Cross-Origin-Embedder-Policy: credentialless`
+
+    `server.ts` sets both headers automatically on every response. If you see these warnings:
+
+    - Confirm you are accessing the app through the dev server at `http://localhost:3000`, not a static file URL.
+    - If you are running behind a reverse proxy, ensure the proxy forwards or adds these headers rather than stripping them.
+    - Check the **Network** tab in browser DevTools to verify the headers are present on the main document response.
+  </Accordion>
+
+  <Accordion title="Model download or TTS failures">
+    First-time model downloads can be several gigabytes and are cached in browser storage. Failures during download or TTS audio generation are usually caused by network or storage issues.
+
+    **Steps to resolve:**
+
+    1. Verify your internet connection is stable throughout the download.
+    2. Open **Application → Storage** in browser DevTools and check that sufficient space is available.
+    3. Check browser storage permissions — some browsers restrict IndexedDB or Cache API access in private/incognito mode.
+    4. Clear site data for `localhost:3000` via **Application → Clear storage**, then reload and retry.
+  </Accordion>
+
+  <Accordion title="Out of memory during local inference">
+    Running large language models locally with WebLLM can exhaust available GPU or system memory, causing the browser tab to crash or inference to fail silently.
+
+    **Steps to resolve:**
+
+    - Switch to a smaller or quantized model variant in **Settings → WebLLM** (prefer `q4` quantization over `q8` or `f16`).
+    - Close other browser tabs and background applications to free memory before loading a model.
+    - If memory constraints persist, disable local WebLLM entirely and configure a remote OpenAI-compatible API provider in **Settings → API**.
+  </Accordion>
+
+  <Accordion title="FFmpeg.wasm slow or using too much memory">
+    FFmpeg.wasm processes video in-browser and can be slow or memory-intensive for high-resolution or long projects.
+
+    **Steps to resolve:**
+
+    - Lower the export resolution to 720p instead of 1080p in the render settings.
+    - Reduce the number of slides or the duration of video media in the project.
+    - Run the application via Docker, which may provide a more stable memory environment depending on your host OS.
+  </Accordion>
+
+  <Accordion title="Audio/video sync or export failures">
+    Stale build artifacts can cause timing mismatches between audio and video tracks, or cause the export process to fail partway through.
+
+    **Steps to resolve:**
+
+    1. Rebuild the production assets:
+       ```bash
+       npm run build
+       ```
+    2. Preview the production build:
+       ```bash
+       npm run preview
+       ```
+    3. Retry the export from the preview server.
+  </Accordion>
+
+  <Accordion title="Analyze Video fails or stays unavailable">
+    The **Analyze Video** feature uses the Gemini API to extract timestamped scene plans from video slides. It requires specific configuration and media format constraints.
+
+    **Requirements checklist:**
+
+    - A valid Gemini API key must be set in **Settings → API**.
+    - The API base URL must be the Google Gemini endpoint: `https://generativelanguage.googleapis.com/v1beta/openai/`
+    - The slide media must be a **silent MP4** — GIF or image slides are not supported for analysis.
+    - The Analyze Video button will remain unavailable until all three conditions are met.
+
+    If Gemini returns malformed JSON, Origami automatically retries with a repair prompt. If repeated retries fail, check the browser console for the raw Gemini response.
+  </Accordion>
+
+  <Accordion title="Analyze Video rejects your MP4 for audio">
+    Origami rejects MP4 files that contain an embedded audio track when submitting them for scene analysis. Only silent video files are accepted for this workflow.
+
+    **Resolution:**
+
+    Remove the audio track from your MP4 before uploading. You can do this with FFmpeg:
+
+    ```bash
+    ffmpeg -i input.mp4 -an -c:v copy output.mp4
+    ```
+
+    Re-upload `output.mp4` as the slide media, then run **Analyze Video** again.
+  </Accordion>
+
+  <Accordion title="Docker issues">
+    Container startup or runtime failures are typically caused by Docker not being fully configured on the host.
+
+    **Steps to resolve:**
+
+    1. Confirm Docker is installed and the Docker daemon is running (`docker info` should return without error).
+    2. Check available disk space — the build process downloads Node.js dependencies and produces a multi-stage image that can exceed 1 GB.
+    3. On Linux, ensure your user is in the `docker` group or run commands with `sudo`.
+    4. Check file permissions on the project directory if the build fails when copying files.
+    5. Review container logs for specific error messages:
+       ```bash
+       docker compose logs origami-ai
+       ```
+  </Accordion>
+</AccordionGroup>
+
+## Reporting a bug
+
+If none of the above resolves your issue, open a bug report at [https://github.com/IslandApps/Origami-AI/issues](https://github.com/IslandApps/Origami-AI/issues).
+
+Include the following information to help reproduce the problem:
+
+- **Browser** name and version
+- **Operating system** and version
+- **Node.js version** (run `node -v`)
+- **Reproduction steps** — the exact sequence of actions that triggers the issue
+- **Console logs** — copy any errors or warnings from the browser DevTools Console tab

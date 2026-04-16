@@ -1,0 +1,85 @@
+---
+title: 'Generate AI narration scripts'
+description: 'Turn raw slide text into polished voiceover scripts using local WebLLM or a remote OpenAI-compatible API, with six built-in presentation context options.'
+---
+
+AI narration generation converts the raw text extracted from each slide into complete, spoken sentences ready for text-to-speech synthesis. Origami AI supports two generation modes: fully local inference via WebLLM running on your GPU, and remote inference through any OpenAI-compatible API endpoint.
+
+## Generation modes
+
+<Tabs>
+  <Tab title="Local WebLLM">
+    WebLLM runs a quantized language model directly in the browser using WebGPU. No slide content leaves your machine.
+
+    **Requirements:**
+    - A WebGPU-compatible browser (Chrome 113+, Edge 113+, or Safari 18+)
+    - Sufficient GPU memory for the selected model
+
+    To enable WebLLM, open **Settings → WebLLM**, toggle it on, and select a model. The model is downloaded on first use and cached in the browser for subsequent sessions.
+
+    <Note>
+      If WebGPU is unavailable in your browser, enable hardware acceleration in browser settings or switch to the remote API mode.
+    </Note>
+  </Tab>
+  <Tab title="Remote API">
+    Origami AI sends requests to any OpenAI-compatible `/chat/completions` endpoint. Supported providers include OpenAI, Google Gemini (via the OpenAI-compatible route), OpenRouter, and self-hosted Ollama instances.
+
+    To configure a remote API, open **Settings → API** and enter your **Base URL** and **API Key**, then fetch and select a model.
+  </Tab>
+</Tabs>
+
+## System prompt
+
+The narration engine uses a strict system prompt designed to reconstruct slide fragments into natural spoken sentences without fabricating any content:
+
+```text
+You are a strict narration script reconstructor. Your only job is to turn
+fragmented, partial, or grammatically incomplete slide text into complete,
+spoken sentences.
+
+CORE MISSION: RECONSTRUCTION WITH 0% FABRICATION
+- Turn fragments into complete sentences (e.g., "Increased revenue 20%...
+  Q3 targets" becomes "Revenue increased 20 percent, meeting Q3 targets.").
+- DO NOT ADD introductory or concluding sentences.
+- DO NOT refer to the presentation itself.
+- DO NOT ADD single-word headers or labels from the input.
+- DO NOT ADD facts, statistics, or details not in the source text.
+- Keep the script length strictly proportionate to the original input text.
+
+Mandatory TTS Formatting Rules:
+1. Acronyms: Separate with spaces ("U S A", "A P I").
+2. Symbols: Expand into spoken words ("&" → "and", "%" → "percent").
+3. Punctuation: Use periods for total stops.
+
+Output only the final voice-over script transcript.
+No Markdown, no title headers, no conversational filler.
+```
+
+You can customize this prompt entirely from **Settings → AI Prompt**.
+
+<Warning>
+  The system prompt enforces strict constraints to prevent hallucination. Do not remove the no-fabrication rules or the no-slide-reference rules if you customize the prompt — doing so may cause the AI to invent facts or produce TTS-hostile output with headers and bullet points.
+</Warning>
+
+## Presentation context
+
+When generating a script, you can select one of six built-in presentation contexts. The context appends a short instruction to the system prompt that steers the AI's tone and vocabulary to match your audience:
+
+| Context | Tone guidance |
+|---|---|
+| Learning course / education | Educational course for students learning the subject in the script |
+| Business / corporate | Professional, polished language for a business or corporate audience |
+| Training / onboarding | Clear, supportive, and instructive — suited for employee training |
+| Marketing / sales | Persuasive while staying strictly factual |
+| Technical / engineering | Precise technical terminology for engineering audiences |
+| Product demo / user guide | Practical, step-by-step guidance for product walkthroughs |
+
+Select a context from the dropdown before running **Fix Script** or **Fix All Scripts** to apply it to the generated narration.
+
+<Tip>
+  Keep your slide text concise. The system prompt enforces proportionate output length — if the input is 50 words, the generated script will be approximately 50–60 words. Very sparse slides produce very short scripts by design.
+</Tip>
+
+## Batch processing with "Fix All Scripts"
+
+The **Batch Tools** tab exposes a **Fix All Scripts** button that runs narration generation across every slide in sequence. A progress indicator shows which slide is being processed, and you can cancel at any point. Slides that already have hand-edited scripts are overwritten, so use **Revert All Scripts** if you want to return to the original extracted text.

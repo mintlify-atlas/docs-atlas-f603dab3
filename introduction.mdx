@@ -1,0 +1,68 @@
+---
+title: "What is Origami AI?"
+description: "Origami AI converts static PDFs into narrated MP4 videos using local AI, browser-based TTS, and FFmpeg. No cloud subscription, no data uploads."
+---
+
+Origami AI is a privacy-first, browser-based studio that converts static PDF presentations into polished narrated videos. Every step of the pipeline — PDF parsing, AI script generation, text-to-speech synthesis, and FFmpeg rendering — runs locally in your browser. Your slides and scripts never leave your device.
+
+<CardGroup cols={2}>
+  <Card title="Privacy first" icon="lock">
+    AI inference and video rendering run entirely on your machine using WebGPU-accelerated WebLLM. No presentation data is sent to a third-party server.
+  </Card>
+  <Card title="No subscriptions" icon="circle-dollar-to-slot">
+    Free and open source. Use your own hardware for unlimited AI generation and video exports with no per-minute or per-credit fees.
+  </Card>
+  <Card title="Local AI narration" icon="microchip">
+    Generate voiceover scripts with MLC-WebLLM running locally in-browser, or connect any OpenAI-compatible API as a remote fallback.
+  </Card>
+  <Card title="Browser-based rendering" icon="browser">
+    Export 720p and 1080p MP4s directly in the browser using FFmpeg.wasm and WebCodecs. No Python, no CUDA drivers, no server-side infrastructure.
+  </Card>
+</CardGroup>
+
+## Why Origami AI?
+
+Traditional video creation from presentations forces a choice between tedious manual labor and expensive cloud AI subscriptions. Origami AI offers a third path: a fully automated, local-first studio that lives in your browser.
+
+| | Traditional editors | Cloud AI video tools | Origami AI |
+| :--- | :--- | :--- | :--- |
+| **Effort** | High — manual assembly | Low | Minimal — automated pipeline |
+| **Privacy** | Local files | Cloud-based (data risk) | Local-first, no upload |
+| **Cost** | One-time or free | Monthly subscription | Free and open source |
+| **Voice** | Your own mic or talent | Credits-based TTS | Unlimited local TTS |
+
+## Key features
+
+**PDF processing** — Drag-and-drop upload with automatic text extraction via PDF.js at 2× resolution. OCR fallback handles image-based slides.
+
+**AI-powered narration** — Generate narration scripts locally with MLC-WebLLM (WebGPU-accelerated) or via any OpenAI-compatible provider such as Gemini, OpenRouter, or Ollama. Prompts are fully customizable.
+
+**Text-to-speech** — Kokoro.js produces high-quality, human-like speech from your scripts without a microphone. Includes 30+ voices across American, British, and French accents, with remote TTS support as an alternative.
+
+**Visual slide editor** — Reorder slides with drag-and-drop, edit per-slide scripts, add transitions (fade, slide, wipe, blur, zoom), layer background music with auto-ducking, and generate audio per-slide or in batch.
+
+**Scene alignment** — Upload a silent MP4 as a slide, run Gemini-powered scene analysis, then review and edit timestamped narration scenes in a full-screen alignment editor before TTS generation.
+
+**Browser rendering** — Render 720p or 1080p MP4s directly in the browser via FFmpeg.wasm. Real-time progress tracking and render cancellation are included.
+
+## Tech stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 19.2.0, Vite 7.2.4, Tailwind CSS 4.1.18, React Router DOM 7.13.0 |
+| **Local AI** | `@mlc-ai/web-llm` (WebGPU-accelerated LLM inference) |
+| **TTS** | `kokoro-js` (browser-native text-to-speech) |
+| **PDF** | `pdfjs-dist` (rendering and text extraction) |
+| **Video** | `@ffmpeg/ffmpeg`, `@ffmpeg/util` (browser-based MP4 encoding) |
+| **Backend** | Express.js 5.2.1, TypeScript (dev server only) |
+
+## Start here
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Go from PDF upload to rendered video in minutes with a step-by-step walkthrough.
+  </Card>
+  <Card title="System requirements" icon="computer" href="/system-requirements">
+    Check browser compatibility, hardware specs, and Node.js prerequisites before you begin.
+  </Card>
+</CardGroup>

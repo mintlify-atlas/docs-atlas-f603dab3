@@ -1,0 +1,55 @@
+---
+title: 'Edit scenes in the Scene Alignment Editor'
+description: 'Use the Scene Alignment Editor to review and edit each scene timestamp, duration, and narration text after Analyze Video, before generating TTS audio.'
+---
+
+The Scene Alignment Editor is a full-screen timeline interface that appears after Analyze Video completes. It lists every scene Gemini identified in your video, lets you adjust timing and narration, and gives you granular control over TTS generation before the final render.
+
+## How to open the editor
+
+After Analyze Video finishes processing, a new **Edit Scenes** button appears on the slide. Click it to open the Scene Alignment Editor in full-screen mode. The editor is read from the `videoNarrationAnalysis` stored on the slide and reflects any edits you save.
+
+## What the editor shows
+
+Each scene is displayed as a row in a vertical list with the following fields:
+
+| Field | Description |
+|---|---|
+| **Step number** | Sequential index assigned by Gemini, used to identify the scene. |
+| **Timestamp** | Start time in `MM:SS` format indicating where the scene begins in the video. |
+| **Duration** | Scene length in seconds. Controls how long the timeline allocates to this scene. |
+| **On-screen action** | Gemini's description of what is visually happening during the scene. Read-only reference text. |
+| **Narration text** | The script the TTS engine will read for this scene. Fully editable. |
+
+<Tip>
+  Timestamps must use the `MM:SS` format exactly — for example, `01:30` for one minute and thirty seconds, or `00:45` for forty-five seconds. Values outside this format are rejected when you save, and the field will show a validation error.
+</Tip>
+
+## Editing scenes
+
+You can edit the following fields directly in the editor:
+
+- **Timestamp (`MM:SS`)** — Adjust the start time for a scene to match the actual on-screen action. This shifts when scene audio begins playing during render.
+- **Duration (seconds)** — Increase the duration if you want the scene to occupy more time on the timeline, or decrease it for tighter pacing.
+- **Narration text** — Rewrite or refine the Gemini-generated script. Changes take effect the next time you generate TTS for that scene.
+
+<Note>
+  Scenes are automatically sorted by timestamp after each save. If you change a timestamp so that a scene would appear before an earlier scene, the list reorders itself to maintain non-decreasing timestamp order.
+</Note>
+
+## Generating TTS audio
+
+The Scene Alignment Editor provides two TTS generation paths:
+
+- **Per-scene generation** — Click the generate button on an individual scene row to synthesize speech for only that scene. Use this to quickly preview or regenerate a single scene after editing its narration text.
+- **Batch generation** — Click **Generate All** to synthesize TTS for every scene in one operation. A progress indicator tracks each scene as it completes. Batch generation also recalculates effective durations for all scenes after audio is produced.
+
+## Timeline stretch behavior
+
+After TTS audio is generated for a scene, Origami AI measures the actual audio file duration. If the audio is longer than the scene's `durationSeconds`, the **effective duration** for that scene is stretched to fit the full audio clip. This means:
+
+- The scene occupies more time in the rendered video than the original duration field shows.
+- Subsequent scenes start later in the timeline to accommodate the stretch.
+- The overall slide duration expands to prevent any narration from being truncated.
+
+The stretch calculation happens automatically and does not require manual adjustment. You can shorten narration text and regenerate TTS to bring a scene back within its original duration budget.

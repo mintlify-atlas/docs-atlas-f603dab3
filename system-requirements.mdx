@@ -1,0 +1,87 @@
+---
+title: "System requirements for Origami AI"
+description: "Browser compatibility, hardware minimums, and software prerequisites for running Origami AI with local AI inference and browser-based video rendering."
+---
+
+Origami AI runs entirely in the browser, but local AI inference via WebLLM and video rendering via FFmpeg.wasm have specific requirements. Review this page before you begin to ensure your environment is supported.
+
+## Browser compatibility
+
+WebGPU support is required for local AI inference. The following browsers are tested and supported:
+
+| Browser | Minimum version | Notes |
+| :--- | :--- | :--- |
+| Chrome / Chromium | 113+ | Recommended. Full WebGPU and SharedArrayBuffer support. |
+| Microsoft Edge | 113+ | Full WebGPU and SharedArrayBuffer support. |
+| Firefox | Nightly only | Enable `dom.webgpu.enabled` in `about:config`. |
+| Safari | 18+ (macOS Sonoma) | WebGPU available; SharedArrayBuffer support may vary. |
+
+<Note>
+  WebGPU is required only for local AI inference with WebLLM. If your browser does not support WebGPU, you can still use Origami AI with a remote OpenAI-compatible API configured under **Settings → API**. PDF processing, TTS, and video rendering continue to work without WebGPU.
+</Note>
+
+<Tip>
+  To check whether your browser supports WebGPU and see detailed adapter information, visit [webgpureport.org](https://webgpureport.org).
+</Tip>
+
+## Hardware requirements
+
+### Minimum
+
+These are the lowest specs on which Origami AI will run. Expect slower model loading, longer inference times, and higher render durations.
+
+| Component | Minimum |
+| :--- | :--- |
+| CPU | 4-core processor |
+| RAM | 8 GB |
+| GPU | Integrated GPU with WebGPU support |
+| Storage | Standard HDD (sufficient for browser cache) |
+
+### Recommended
+
+These specs provide a smooth experience for local inference, TTS synthesis, and 1080p video rendering.
+
+| Component | Recommended |
+| :--- | :--- |
+| CPU | 8-core processor |
+| RAM | 16 GB |
+| GPU | Dedicated GPU with WebGPU support |
+| Storage | SSD (faster model cache reads and FFmpeg operations) |
+
+## Software prerequisites
+
+### Node.js
+
+Node.js >= 20.19.0 is required to run the local development server.
+
+```bash
+node -v   # must output v20.19.0 or higher
+```
+
+Download Node.js from [nodejs.org](https://nodejs.org/) or use a version manager such as `nvm` or `fnm`.
+
+### Docker (optional)
+
+Docker Desktop or Docker Engine is required only if you want to run Origami AI in a container instead of with `npm run dev`. See [Docker deployment](/deployment/docker) for instructions.
+
+## WebGPU setup
+
+If WebGPU is not detected in your browser:
+
+1. Enable **Hardware Acceleration** in your browser's settings.
+2. Update your browser to the latest version.
+3. Update your GPU drivers.
+4. On Firefox Nightly, navigate to `about:config` and enable `dom.webgpu.enabled`.
+
+If WebGPU remains unavailable after the steps above, configure a remote API provider under **Settings → API** to continue using AI features without local inference.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Install Origami AI and run through the full PDF-to-video workflow.
+  </Card>
+  <Card title="WebGPU setup" icon="microchip" href="/configuration/webgpu-setup">
+    Detailed steps for enabling and troubleshooting WebGPU in each browser.
+  </Card>
+</CardGroup>

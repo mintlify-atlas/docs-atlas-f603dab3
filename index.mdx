@@ -1,97 +1,92 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Origami AI: PDF to narrated video in your browser"
+description: "Origami AI converts PDF slides into narrated MP4 videos using local AI, Kokoro.js TTS, and FFmpeg. Privacy-first, no subscriptions, runs in the browser."
 ---
 
-## Setting up
+Origami AI is a privacy-first web application that converts PDF slide decks into cinematic narrated videos. Upload a PDF, generate an AI-written narration script, synthesize voiceover audio with Kokoro.js TTS, edit your slides, and render a 720p or 1080p MP4 — all without leaving your browser and without sending your data to a third-party server.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Go from PDF upload to rendered video in minutes with a step-by-step walkthrough.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="System Requirements" icon="computer" href="/system-requirements">
+    Check browser compatibility, hardware specs, and prerequisites before you begin.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Core Workflow" icon="film" href="/workflow/upload-pdf">
+    Explore the full PDF → script → audio → video pipeline step by step.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Configuration" icon="sliders" href="/configuration/settings">
+    Configure AI providers, TTS models, WebLLM, and default video settings.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## How it works
 
-Everything you need to create world-class documentation.
+Origami AI processes your PDF entirely in-browser through a five-stage pipeline:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+<Steps>
+  <Step title="Upload your PDF">
+    Drag and drop a PDF. Origami extracts text from each page using PDF.js, with OCR fallback for image-based slides.
+  </Step>
+  <Step title="Generate narration scripts">
+    Use local WebLLM models (WebGPU-accelerated) or any OpenAI-compatible API to turn raw slide text into polished voiceover scripts.
+  </Step>
+  <Step title="Synthesize audio">
+    Generate lifelike speech for each slide using Kokoro.js with 30+ voices — American, British, and French accents, male and female.
+  </Step>
+  <Step title="Edit and customize">
+    Reorder slides, adjust scripts, add transitions, layer background music, and fine-tune timing in the visual editor.
+  </Step>
+  <Step title="Render and download">
+    Export a 720p or 1080p MP4 directly in the browser via WebCodecs and FFmpeg.wasm. No server required.
+  </Step>
+</Steps>
 
-## Need inspiration?
+## Why Origami AI?
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<CardGroup cols={2}>
+  <Card title="Privacy first" icon="lock">
+    All AI inference and video rendering runs locally on your device. Your slides and scripts never leave your machine.
+  </Card>
+  <Card title="No subscriptions" icon="circle-dollar-to-slot">
+    Free and open source. Use your own hardware for unlimited video generation with no per-minute or per-credit fees.
+  </Card>
+  <Card title="No recording studio" icon="microphone-slash">
+    Skip the mic. Kokoro.js TTS produces high-quality, human-like narration from your scripts automatically.
+  </Card>
+  <Card title="Zero infrastructure" icon="browser">
+    Runs in any modern Chromium-based browser. No Python, no CUDA drivers, no complex local setup beyond Node.js.
+  </Card>
+</CardGroup>
+
+## Explore the documentation
+
+<CardGroup cols={3}>
+  <Card title="Upload PDF" icon="file-pdf" href="/workflow/upload-pdf">
+    Text extraction and OCR
+  </Card>
+  <Card title="AI Narration" icon="wand-magic-sparkles" href="/workflow/generate-narration">
+    Script generation settings
+  </Card>
+  <Card title="Text-to-Speech" icon="volume-high" href="/workflow/text-to-speech">
+    Voices and TTS options
+  </Card>
+  <Card title="Slide Editor" icon="pen-to-square" href="/workflow/edit-slides">
+    Editor tabs and tools
+  </Card>
+  <Card title="Render Video" icon="clapperboard" href="/workflow/render-video">
+    Export and resolution
+  </Card>
+  <Card title="Analyze Video" icon="magnifying-glass-chart" href="/features/analyze-video">
+    Gemini scene analysis
+  </Card>
+  <Card title="Scene Alignment" icon="timeline" href="/features/scene-alignment">
+    Timeline editing
+  </Card>
+  <Card title="Zoom Effects" icon="magnifying-glass-plus" href="/features/zoom-effects">
+    Keyframe zoom controls
+  </Card>
+  <Card title="Background Music" icon="music" href="/features/background-music">
+    Music and ducking
+  </Card>
+</CardGroup>

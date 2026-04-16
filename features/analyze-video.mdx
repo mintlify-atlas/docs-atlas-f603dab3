@@ -1,0 +1,81 @@
+---
+title: 'Analyze video for scene narration plans'
+description: 'Upload a silent MP4 slide and let Gemini break it into timestamped scenes with narration text, ready for TTS generation and timeline-locked rendering.'
+---
+
+The Analyze Video feature uses Google Gemini to watch a silent MP4 uploaded as a slide and produce a structured narration plan. Each scene gets a step number, a start timestamp, an on-screen action description, narration text, and a duration estimate — giving you a full script scaffold before you generate a single line of TTS audio.
+
+## When to use this feature
+
+Use Analyze Video when you have a screen recording or demo clip saved as a silent MP4 and you want Origami AI to generate scene-by-scene narration for it. This is the fastest path from a raw screen capture to a finished narrated tutorial slide.
+
+## Step-by-step workflow
+
+<Steps>
+  <Step title="Upload a silent MP4 in the Slide Media tab">
+    Open the slide editor, navigate to the **Slide Media** tab, and upload your MP4. The file must have no embedded audio track. Origami AI will detect the media duration automatically.
+  </Step>
+  <Step title="Click Analyze Video">
+    After upload, click the **Analyze Video** button on the slide. Origami AI validates the file type and sends the video to Gemini for analysis.
+  </Step>
+  <Step title="Wait for progress stages">
+    A progress bar tracks four sequential stages:
+    1. **Uploading video** — the MP4 is streamed to the Gemini Files API using a resumable upload protocol.
+    2. **Processing video** — Gemini processes the file until its state is `ACTIVE` (polled every 2 seconds, up to 45 attempts).
+    3. **Generating script JSON** — Gemini generates a structured JSON narration plan for every scene.
+    4. **Parsing JSON output** — Origami AI validates and normalizes the JSON into typed scene objects.
+  </Step>
+  <Step title="Review scenes in the Scene Alignment Editor">
+    Click **Edit Scenes** to open the full-screen Scene Alignment Editor. You can inspect every scene's timestamp, duration, on-screen action, and narration text before generating audio.
+  </Step>
+  <Step title="Generate TTS per scene or all scenes">
+    In the Scene Alignment Editor, generate speech audio for individual scenes or click **Generate All** to process every scene in one batch. Each scene's audio duration is measured and stored.
+  </Step>
+  <Step title="Render normally">
+    Render the project as you normally would. The slide timeline automatically uses each scene's effective stretched duration, so scenes where narration audio exceeds the scene duration expand to fit the speech without cutting it off.
+  </Step>
+</Steps>
+
+## Requirements and limits
+
+- Requires a Gemini API key configured in **Settings → API**.
+- The **Base URL** must point to the Google Gemini endpoint: `https://generativelanguage.googleapis.com/v1beta/openai/`
+- Only silent MP4 files are supported. GIF and image media cannot be analyzed.
+- MP4 files with an embedded audio track are rejected before upload begins.
+
+<Warning>
+  If your MP4 has an embedded audio track, Origami AI will reject it before sending it to Gemini. Strip the audio track from your recording before uploading. On macOS you can use QuickTime Player → File → Export → Video Only, or run `ffmpeg -i input.mp4 -an -c:v copy output.mp4`.
+</Warning>
+
+<Note>
+  If Gemini returns malformed JSON on the first attempt, Origami AI automatically retries with a repair prompt at a lower temperature (`0.1`) before surfacing an error. The raw JSON from both attempts is stored in `rawJson` on the analysis object for debugging.
+</Note>
+
+## Scene data interfaces
+
+These are the TypeScript interfaces that define the shape of a Gemini video analysis result in Origami AI.
+
+```typescript
+interface VideoNarrationScene {
+  stepNumber: number;
+  timestampStart: string;          // "MM:SS" formatted string
+  timestampStartSeconds: number;   // numeric seconds
+  onScreenAction: string;          // description of what is visible on screen
+  narrationText: string;           // words the TTS engine should read
+  durationSeconds: number;         // estimated scene duration in seconds
+}
+
+interface VideoNarrationAnalysis {
+  videoMetadata: {
+    title: string;
+    totalEstimatedDuration: string;          // "MM:SS"
+    totalEstimatedDurationSeconds: number;
+  };
+  scenes: VideoNarrationScene[];
+  rawJson?: string;                // raw Gemini output, stored for debugging
+}
+```
+
+## Automatic timeline stretch
+
+When a scene's generated TTS audio is longer than its `durationSeconds`, Origami AI stretches the scene's effective duration to match the audio length. This prevents narration from being cut off mid-sentence. The stretched duration is calculated at render time using each scene's `effectiveDurationSeconds`, which accounts for the actual audio file length.

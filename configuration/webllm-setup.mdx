@@ -1,0 +1,111 @@
+---
+title: 'Set up local AI with WebLLM'
+description: 'Configure MLC-WebLLM to run language models locally in your browser using WebGPU, with model selection, precision options, and hardware requirements.'
+---
+
+WebLLM enables Origami AI to generate narration scripts entirely inside your browser without sending slide content to an external server. It uses [MLC-WebLLM](https://github.com/mlc-ai/web-llm), which compiles and runs large language models locally using WebGPU. No API key is needed, and your data never leaves your machine.
+
+## What WebLLM is
+
+MLC-WebLLM executes quantized LLMs directly in the browser via WebGPU compute shaders. When you enable WebLLM in Settings, Origami AI downloads the selected model from the MLC CDN, compiles it for your GPU, and caches it in browser storage. Subsequent uses load from the cache without re-downloading.
+
+<Note>
+  Model downloads are cached after the first use. Once a model is loaded, switching back to it later is fast and does not require an internet connection.
+</Note>
+
+## Available models
+
+The following models are available in Origami AI. The default model is `gemma-2-2b-it-q4f16_1-MLC` on hardware with f16 support, or `gemma-2-2b-it-q4f32_1-MLC` as a fallback.
+
+### f16 models
+
+f16 models are faster and use less GPU memory, but require the `shader-f16` WebGPU feature on your GPU.
+
+| Model Name | Model ID | Size | VRAM Required | Precision |
+|---|---|---|---|---|
+| Llama 3.2 3B | `Llama-3.2-3B-Instruct-q4f16_1-MLC` | 1.7 GB | 2,500 MB | f16 |
+| Llama 3.2 1B | `Llama-3.2-1B-Instruct-q4f16_1-MLC` | 800 MB | 1,500 MB | f16 |
+| Llama 3.1 8B | `Llama-3.1-8B-Instruct-q4f16_1-MLC` | 4.5 GB | 5,000 MB | f16 |
+| Gemma 2 2B | `gemma-2-2b-it-q4f16_1-MLC` | 1.4 GB | 2,000 MB | f16 |
+| DeepSeek R1 Distill 8B | `DeepSeek-R1-Distill-Llama-8B-q4f16_1-MLC` | 4.5 GB | 5,000 MB | f16 |
+| Qwen 2.5 1.5B | `Qwen2.5-1.5B-Instruct-q4f16_1-MLC` | 1 GB | 2,000 MB | f16 |
+| Qwen 3 4B | `Qwen3-4B-q4f16_1-MLC` | 3.6 GB | 5,000 MB | f16 |
+| Phi 3.5 Mini | `Phi-3.5-mini-instruct-q4f16_1-MLC` | 2.5 GB | 3,000 MB | f16 |
+| Phi 3.5 Vision | `Phi-3.5-vision-instruct-q4f16_1-MLC` | 3.9 GB | 3,952 MB | f16 |
+
+### f32 models
+
+f32 models are more broadly compatible across GPU hardware but use more memory and run slower.
+
+| Model Name | Model ID | Size | VRAM Required | Precision |
+|---|---|---|---|---|
+| Llama 3.2 3B | `Llama-3.2-3B-Instruct-q4f32_1-MLC` | 2.0 GB | 3,000 MB | f32 |
+| Llama 3.2 1B | `Llama-3.2-1B-Instruct-q4f32_1-MLC` | 1.0 GB | 1,800 MB | f32 |
+| Gemma 2 2B | `gemma-2-2b-it-q4f32_1-MLC` | 1.7 GB | 2,500 MB | f32 |
+| Qwen 2.5 1.5B | `Qwen2.5-1.5B-Instruct-q4f32_1-MLC` | 1.2 GB | 2,300 MB | f32 |
+| Phi 3.5 Mini | `Phi-3.5-mini-instruct-q4f32_1-MLC` | 3.0 GB | 3,500 MB | f32 |
+| Phi 3.5 Vision | `Phi-3.5-vision-instruct-q4f32_1-MLC` | 5.9 GB | 5,880 MB | f32 |
+
+<Tip>
+  f16 models are recommended when your hardware supports the `shader-f16` WebGPU feature. They load faster, use less VRAM, and produce equivalent output quality for narration scripts. Origami AI detects f16 support on startup and selects the appropriate default automatically.
+</Tip>
+
+## Precision types
+
+| Precision | Speed | Memory usage | Compatibility |
+|---|---|---|---|
+| **f16** | Faster | Lower | Requires `shader-f16` GPU feature |
+| **f32** | Slower | Higher | Works on all WebGPU-capable GPUs |
+
+Use the **Precision filter** in Settings → WebLLM to narrow the model list to f16, f32, or all models.
+
+## How to enable WebLLM
+
+<Steps>
+  <Step title="Open Settings">
+    Click the settings icon in the Origami AI toolbar to open the settings panel.
+  </Step>
+  <Step title="Go to the WebLLM section">
+    Expand the **WebLLM** settings group.
+  </Step>
+  <Step title="Toggle WebLLM on">
+    Enable the **Enable WebLLM** toggle. Origami AI will check your browser's WebGPU support and report any compatibility issues.
+  </Step>
+  <Step title="Select a model">
+    Choose a model from the model selector. Use the **Precision filter** to show only models compatible with your GPU.
+  </Step>
+  <Step title="Wait for the model to load">
+    On first use, the model downloads from the MLC CDN and is compiled for your GPU. Progress is shown in the UI. Subsequent loads use the browser cache.
+  </Step>
+</Steps>
+
+## WebGPU support check
+
+When WebLLM is enabled, Origami AI calls `checkWebGPUSupport()` to verify that your browser and GPU can run local models. The check validates:
+
+1. That `navigator.gpu` is present (WebGPU API is available).
+2. That a WebGPU adapter can be requested (GPU is accessible and hardware acceleration is enabled).
+3. That the adapter meets the minimum GPU limits required by WebLLM.
+4. That the `shader-f16` feature is available (determines whether f16 or f32 models are used by default).
+
+### Minimum GPU limits
+
+WebLLM requires the following WebGPU device limits at a minimum:
+
+| Limit | Required value |
+|---|---|
+| `maxBufferSize` | 256 MB |
+| `maxStorageBufferBindingSize` | 128 MB |
+| `maxComputeWorkgroupStorageSize` | 32 KB |
+| `maxStorageBuffersPerShaderStage` | 10 |
+| `maxComputeInvocationsPerWorkgroup` | 256 |
+
+If your GPU reports a value below any of these limits, WebLLM will not load and an error will be shown with the specific limit that failed. In that case, use a remote API provider instead — see [Connect remote AI API providers](/configuration/api-providers).
+
+## Troubleshooting
+
+<Warning>
+  If you see a "GPU device was lost" error during inference, WebLLM has lost access to the GPU. This typically happens when the model is too large for your available VRAM or when other GPU-intensive applications are competing for resources. To recover: reload the page, then either select a smaller model or close other GPU-heavy applications before trying again.
+</Warning>
+
+For browser-level WebGPU setup and driver troubleshooting, see [Enable WebGPU for local AI inference](/configuration/webgpu-setup).

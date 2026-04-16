@@ -1,0 +1,83 @@
+---
+title: 'Run Origami AI locally'
+description: 'Set up and run Origami AI on your machine with Node.js >= 20.19.0, including environment configuration, dev server startup, and available npm scripts.'
+---
+
+Origami AI runs entirely in your browser, but it requires a local Express + Vite dev server to set the HTTP headers that FFmpeg.wasm and SharedArrayBuffer depend on. Follow this guide to get up and running in a few minutes.
+
+## Prerequisites
+
+- **Node.js** >= 20.19.0 ([nodejs.org](https://nodejs.org/))
+- **npm** (bundled with Node.js)
+- A WebGPU-compatible browser (Chrome/Edge 113+, Safari 18+) for local AI inference
+
+## Setup
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/IslandApps/Origami-AI.git && cd Origami-AI
+    ```
+  </Step>
+
+  <Step title="Install dependencies">
+    ```bash
+    npm install
+    ```
+  </Step>
+
+  <Step title="Configure environment variables">
+    Copy the example file and fill in your values:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    Open `.env` and set the variables described in the [Environment variables](#environment-variables) section below.
+  </Step>
+
+  <Step title="Start the development server">
+    ```bash
+    npm run dev
+    ```
+
+    The terminal will print `Server running at http://0.0.0.0:3000` when ready.
+  </Step>
+
+  <Step title="Open the app">
+    Navigate to [http://localhost:3000](http://localhost:3000) in your browser.
+  </Step>
+</Steps>
+
+<Warning>
+  Do **not** open `index.html` directly in your browser. The dev server is required because it sets `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless` — headers that FFmpeg.wasm and SharedArrayBuffer require to function. Opening the file directly will result in runtime errors.
+</Warning>
+
+## Available scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the Express + Vite development server with HMR |
+| `npm run build` | Compile a production build to `dist/` |
+| `npm run preview` | Serve the production build locally for testing |
+| `npm run lint` | Run ESLint across the project |
+
+## Environment variables
+
+The `.env.example` file documents every supported variable:
+
+| Variable | Required | Description |
+|---|---|---|
+| `VITE_SECRET_KEY` | Yes | Random string (16+ chars) used to encrypt client-side storage |
+| `CLIENT_URL` | No | Comma-separated allowed CORS origins, e.g. `http://localhost:5173` |
+| `VITE_LLM_API_KEY` | No | API key for your OpenAI-compatible LLM provider; baked into the client bundle at build time |
+| `VITE_LLM_BASE_URL` | No | Base URL for the LLM API, e.g. `https://generativelanguage.googleapis.com/v1beta/openai/` |
+| `VITE_LLM_MODEL` | No | Default model name, e.g. `gemini-2.5-flash` |
+
+<Note>
+  The `VITE_*` prefix makes variables available to the Vite client bundle. `VITE_LLM_API_KEY`, `VITE_LLM_BASE_URL`, and `VITE_LLM_MODEL` are embedded in the built JavaScript at build time — keep them out of any public repository. `CLIENT_URL` is server-only and never exposed to the browser.
+</Note>
+
+<Note>
+  `server.ts` sets `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless` on every response automatically. You do not need to configure these headers manually; they are applied by Express middleware before any other handler runs.
+</Note>

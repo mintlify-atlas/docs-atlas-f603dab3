@@ -1,0 +1,97 @@
+---
+title: 'Enable WebGPU for local AI inference'
+description: 'Enable and troubleshoot WebGPU in Chrome, Edge, Firefox, and Safari to run WebLLM local AI inference and WebCodecs-based video rendering in Origami AI.'
+---
+
+WebGPU is the browser API that enables Origami AI to run language models and video rendering entirely on your local GPU. Without it, local AI inference via WebLLM is unavailable, though remote API providers continue to work in all browsers regardless of WebGPU support.
+
+## Why WebGPU is needed
+
+Origami AI uses WebGPU for two purposes:
+
+- **Local AI inference** — MLC-WebLLM compiles and runs quantized language models using WebGPU compute shaders. This is the engine behind the WebLLM narration script feature.
+- **Video rendering** — FFmpeg.wasm and the WebCodecs API rely on GPU-accelerated processing for video encoding and frame compositing.
+
+<Note>
+  WebGPU is optional. If your browser or GPU does not support it, you can still generate narration scripts using a remote API provider. See [Connect remote AI API providers](/configuration/api-providers) to configure one.
+</Note>
+
+## Browser support
+
+| Browser | Minimum version | Status |
+|---|---|---|
+| Chrome / Chromium | 113+ | Enabled by default |
+| Microsoft Edge | 113+ | Enabled by default |
+| Firefox Nightly | Any Nightly build | Must be enabled manually |
+| Safari | 18+ (macOS Sonoma) | Enabled by default |
+
+### Enable WebGPU in Firefox Nightly
+
+Firefox Nightly ships WebGPU as an experimental feature that must be enabled manually:
+
+<Steps>
+  <Step title="Open about:config">
+    Type `about:config` in the Firefox Nightly address bar and press Enter. Accept the warning if prompted.
+  </Step>
+  <Step title="Search for the WebGPU preference">
+    In the search bar at the top of the page, type `dom.webgpu.enabled`.
+  </Step>
+  <Step title="Toggle the preference to true">
+    Click the toggle icon on the right to set `dom.webgpu.enabled` to `true`.
+  </Step>
+  <Step title="Restart Firefox Nightly">
+    Restart the browser for the change to take effect.
+  </Step>
+</Steps>
+
+## How Origami AI checks WebGPU
+
+On startup, Origami AI calls `checkWebGPUSupport()` from `webLlmService.ts`, which performs the following checks in order:
+
+1. Verifies that `navigator.gpu` exists (WebGPU API is present in the browser).
+2. Requests a WebGPU adapter from the GPU driver.
+3. Inspects the adapter's reported device limits against the minimum values required by WebLLM.
+4. Checks whether the `shader-f16` feature is available, which determines whether f16 or f32 models are used by default.
+
+If any check fails, the specific failure reason is shown in the UI and WebLLM is disabled automatically.
+
+## Minimum WebGPU limits required by WebLLM
+
+WebLLM requires the following GPU device limits. If your adapter reports a lower value for any of these, WebLLM will not run on your hardware.
+
+| WebGPU limit | Minimum value |
+|---|---|
+| `maxBufferSize` | 256 MB |
+| `maxStorageBufferBindingSize` | 128 MB |
+| `maxComputeWorkgroupStorageSize` | 32 KB |
+| `maxStorageBuffersPerShaderStage` | 10 |
+| `maxComputeInvocationsPerWorkgroup` | 256 |
+
+<Tip>
+  To see your GPU's exact WebGPU capabilities, visit [webgpureport.org](https://webgpureport.org) in your browser. It lists all supported features and reported limits, which helps diagnose compatibility issues before running Origami AI.
+</Tip>
+
+## Troubleshooting
+
+If Origami AI reports that WebGPU is unavailable or that the GPU adapter cannot be found, work through the following steps:
+
+<Steps>
+  <Step title="Enable hardware acceleration">
+    Hardware acceleration must be on for the browser to expose WebGPU.
+
+    - **Chrome / Edge**: Go to **Settings → System** and enable **Use graphics acceleration when available**. Restart the browser.
+    - **Firefox Nightly**: Go to **Settings → Performance** and ensure **Use hardware acceleration when available** is checked.
+    - **Safari**: Hardware acceleration is always on and cannot be disabled.
+  </Step>
+  <Step title="Update your GPU drivers">
+    Outdated GPU drivers are a common cause of WebGPU adapter failures. Download the latest drivers for your GPU from the manufacturer's website (NVIDIA, AMD, Intel, or Apple Silicon via macOS system updates).
+  </Step>
+  <Step title="Update your browser">
+    WebGPU support has improved significantly across browser versions. Update to the latest stable release of Chrome, Edge, or Safari, or use the latest Firefox Nightly build.
+  </Step>
+  <Step title="Try a different browser">
+    If the issue persists in one browser, try Chrome or Edge 113+, which have the most mature WebGPU implementations. Some integrated GPUs work in Chrome but not Firefox Nightly, or vice versa.
+  </Step>
+</Steps>
+
+If none of the above steps resolve the issue, your GPU may not meet the minimum device limits required by WebLLM. In that case, use a remote API provider for script generation — WebGPU is not required for that workflow.

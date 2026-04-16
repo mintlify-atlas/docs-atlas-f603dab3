@@ -1,0 +1,60 @@
+---
+title: 'Upload and process PDF slides'
+description: 'Upload a PDF to extract slide text and images. PDF.js renders each page at 2x scale, and Tesseract.js OCR handles image-based slides automatically.'
+---
+
+Uploading a PDF is the first step in turning a presentation into a narrated video. Origami AI processes every page into a slide image and extracts the text content that the AI narration engine will later transform into a voiceover script.
+
+## How to upload
+
+Drag your file onto the upload area on the home screen, or click the area to open a file picker. Origami AI accepts the following file types for your initial upload and for per-slide media replacements:
+
+- **PDF** — multi-page presentations (primary upload format)
+- **JPG / PNG** — single image slides (use in the Slide Media tab to replace an existing slide)
+- **MP4 / GIF** — video slides (use in the Slide Media tab; duration is auto-detected)
+
+<Note>
+  PDF pages are rendered at **2x viewport scale**, producing high-resolution slide images that remain sharp at both 720p and 1080p export resolutions.
+</Note>
+
+## What happens on upload
+
+<Steps>
+  <Step title="Parse PDF bytes">
+    The file is read into an `ArrayBuffer` and handed to `pdfjs-dist`. A unique fingerprint is also generated for OCR caching purposes.
+  </Step>
+  <Step title="Render each page to canvas">
+    Every page is rendered onto an off-screen `<canvas>` element using a scale of `2.0`. The canvas is then exported as a PNG blob and stored as an object URL.
+  </Step>
+  <Step title="Extract text content">
+    PDF.js calls `page.getTextContent()` on each rendered page. The resulting text items are joined into a single string and trimmed of excess whitespace.
+  </Step>
+  <Step title="OCR fallback (if needed)">
+    If the extracted text is empty or too short to be useful, Tesseract.js runs OCR on the rendered canvas. The result is cached against the PDF fingerprint so the same file does not re-run OCR on subsequent uploads.
+  </Step>
+</Steps>
+
+## OCR fallback
+
+Image-based PDFs — scanned documents, slides exported as raster images — contain no extractable text layer. When `needsOCR` detects this, Tesseract.js performs optical character recognition directly on the rendered canvas.
+
+OCR results are stored in browser storage indexed by a hash of the PDF file. If you upload the same PDF again, the cached OCR text is reused immediately and the recognition step is skipped. Expired cache entries are cleaned up automatically on each upload.
+
+If OCR still finds no readable text on a page, the slide receives an `ocrWarning` flag and the narration script for that slide will be empty until you type one manually.
+
+## Slide data structure
+
+Each processed page produces a `RenderedPage` object passed to the editor:
+
+```typescript
+export interface RenderedPage {
+  dataUrl: string;      // Object URL pointing to the PNG canvas export
+  text: string;         // Extracted or OCR'd text from the page
+  pageNumber: number;   // 1-based page index
+  width: number;        // Canvas width in pixels (at 2x scale)
+  height: number;       // Canvas height in pixels (at 2x scale)
+  ocrWarning?: string;  // Set when OCR ran but found no readable text
+}
+```
+
+The `text` field seeds the narration script for each slide. The `dataUrl` is used as the slide image throughout the editor and during video rendering.

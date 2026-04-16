@@ -1,0 +1,59 @@
+---
+title: 'Export and render your video'
+description: 'Render your presentation to MP4 via WebCodecs H.264 or FFmpeg.wasm fallback, at 720p or 1080p, with real-time progress tracking and cancellation support.'
+---
+
+Video rendering combines your slide images, TTS voiceovers, background music, and transitions into a single downloadable MP4 file. All encoding happens locally in the browser — no video data is uploaded to any server.
+
+## Resolution options
+
+Select a target resolution before starting the render:
+
+| Resolution | Dimensions | Best for |
+|---|---|---|
+| 720p | 1280 × 720 | Faster renders, smaller file sizes, standard web sharing |
+| 1080p | 1920 × 1080 | Higher quality output, larger file sizes, presentation display |
+
+Resolution is set in the render dialog before export. Lower resolution significantly reduces render time and peak memory usage.
+
+## Rendering paths
+
+<Tabs>
+  <Tab title="WebCodecs (preferred)">
+    When available, Origami AI uses the browser's native **WebCodecs API** to encode video frames directly as H.264. This path is faster and uses less memory than the FFmpeg fallback because the browser's built-in codec hardware acceleration is available.
+
+    WebCodecs is supported in Chrome 113+, Edge 113+, and recent Safari releases.
+  </Tab>
+  <Tab title="FFmpeg.wasm (fallback)">
+    On browsers without WebCodecs support, Origami AI falls back to **FFmpeg.wasm** — a WebAssembly build of FFmpeg that runs the full encoding pipeline in-browser.
+
+    FFmpeg.wasm requires `SharedArrayBuffer`, which is only available when the server sends the correct cross-origin isolation headers. Run Origami AI via `npm run dev` or the Docker setup — do not open `index.html` directly from the filesystem.
+
+    <Note>
+      The first time FFmpeg.wasm is used, its core files are downloaded from the CDN at `unpkg.com/@ffmpeg/core@0.12.6`. This can take a moment on slower connections. The files are cached as blob URLs after the first load.
+    </Note>
+  </Tab>
+</Tabs>
+
+<Warning>
+  FFmpeg.wasm and `SharedArrayBuffer` require `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless` headers. These headers are set automatically by the development server (`npm run dev`) and the Docker container. Opening `index.html` directly in a browser will not work and the render will fail.
+</Warning>
+
+## What gets included in the render
+
+The renderer composes every slide's content into the output video in order:
+
+- **Slide images and video media** — each slide's PNG image or MP4/GIF media at the selected resolution
+- **TTS voiceover audio** — the synthesized speech for each slide, mixed at the configured TTS volume
+- **Background music** — the global or per-slide music track, looped if shorter than the slide duration, mixed at the configured volume
+- **Transitions** — fade, slide, wipe, blur, or zoom effects between slides as configured in the editor
+- **Intro fade-in** — an optional fade from black at the start of the video, with a configurable duration in seconds (set in **Settings → General**)
+- **Post-audio delay** — silence added after each slide's TTS audio ends, before the next slide begins
+
+## Progress tracking and cancellation
+
+The render dialog displays a real-time progress bar that updates as each slide is processed and encoded. If you need to stop a render in progress, click **Cancel** — the renderer will stop after the current frame batch completes and no partial file will be written.
+
+## Downloading the output
+
+When rendering completes, the browser prompts you to download the resulting `.mp4` file. The file name defaults to your project name. The download is a standard browser-initiated save and goes to your system's default downloads directory.

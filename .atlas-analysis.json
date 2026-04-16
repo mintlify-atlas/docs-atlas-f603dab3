@@ -1,0 +1,95 @@
+{
+  "projectType": "saas",
+  "projectName": "Origami AI",
+  "projectDescription": "A browser-based web app that transforms static PDF presentations into narrated MP4 videos using local AI (WebLLM), Kokoro.js TTS, and FFmpeg.wasm — with no cloud subscriptions required.",
+  "theme": "almond",
+  "primaryColor": "#94cb04",
+  "lightColor": "#545454",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "system-requirements"
+            ]
+          },
+          {
+            "group": "Core Workflow",
+            "pages": [
+              "workflow/upload-pdf",
+              "workflow/generate-narration",
+              "workflow/text-to-speech",
+              "workflow/edit-slides",
+              "workflow/render-video"
+            ]
+          },
+          {
+            "group": "Advanced Features",
+            "pages": [
+              "features/analyze-video",
+              "features/scene-alignment",
+              "features/zoom-effects",
+              "features/background-music"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/settings",
+              "configuration/webllm-setup",
+              "configuration/api-providers",
+              "configuration/webgpu-setup"
+            ]
+          },
+          {
+            "group": "Deployment & Operations",
+            "pages": [
+              "deployment/local-setup",
+              "deployment/docker",
+              "deployment/project-backup",
+              "deployment/troubleshooting"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Local-first AI narration script generation via WebLLM (WebGPU-accelerated) or remote OpenAI-compatible APIs",
+    "Browser-based text-to-speech with 30+ Kokoro.js voices (American, British, French) — no mic required",
+    "PDF upload with automatic text extraction and OCR fallback for image-based slides",
+    "Video editor with drag-and-drop slide ordering, transitions (fade, slide, wipe, blur, zoom), and per-slide settings",
+    "720p and 1080p MP4 export via WebCodecs + FFmpeg.wasm — runs entirely in the browser",
+    "Analyze Video workflow using Google Gemini to generate timestamped scene narration plans from MP4 clips",
+    "Scene Alignment Editor for reviewing and editing scene timestamps, durations, and narration text",
+    "Background music with auto-ducking, per-slide music overrides, and royalty-free track library",
+    "Project backup and restore via .origami archive files",
+    "Privacy-first: all AI inference and rendering happens locally on device"
+  ],
+  "publicApiSurface": [
+    "transformText(settings: LLMSettings, text: string, customSystemPrompt?: string, presentationContext?: string): Promise<string>",
+    "analyzeVideoNarrationWithGemini(settings: LLMSettings, context: { topicHint, mediaBlob?, onProgress? }): Promise<VideoNarrationAnalysis>",
+    "analyzeIssueCaptureWithGemini(settings: LLMSettings, context: { mediaBlob, userGoal?, onProgress? }): Promise<IssueCaptureAnalysis>",
+    "generateTTS(text: string, options: TTSOptions): Promise<string>",
+    "initTTS(quantization: 'q4' | 'q8'): void",
+    "reloadTTS(quantization: 'q4' | 'q8'): Promise<void>",
+    "initWebLLM(modelId: string, onProgress: InitProgressCallback): Promise<MLCEngine>",
+    "generateWebLLMResponse(messages, temperature?): Promise<string>",
+    "streamWebLLMChatResponse(messages, options?): AsyncGenerator<string>",
+    "checkWebGPUSupport(): Promise<{ supported: boolean; hasF16: boolean; error? }>",
+    "BrowserVideoRenderer.render(options: RenderOptions): Promise<Blob>",
+    "renderPdfToImages(file: File): Promise<RenderedPage[]>",
+    "exportProjectArchive({ slides, musicSettings }): Promise<Blob>",
+    "importProjectArchive(file: File): Promise<ImportedProjectData>",
+    "DEFAULT_VOICES: Voice[] — 30+ Kokoro.js voices (af_heart, af_bella, am_adam, bf_alice, etc.)",
+    "AVAILABLE_WEB_LLM_MODELS: ModelInfo[] — supported local models (Llama, Gemma, Qwen, Phi, DeepSeek)",
+    "DEFAULT_SYSTEM_PROMPT — narration script reconstruction system prompt",
+    "GET /api/music-preview/:filename — server proxy for royalty-free music preview"
+  ]
+}

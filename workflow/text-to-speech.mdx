@@ -1,0 +1,117 @@
+---
+title: 'Synthesize voiceover audio with TTS'
+description: 'Generate voiceovers with Kokoro.js in the browser. Pick from 33 voices across five accents, set speed and slide delay, and choose q4 or q8 quantization.'
+---
+
+Text-to-speech synthesis converts your narration scripts into audio files that are embedded directly into the exported video. Origami AI ships with Kokoro.js, a high-quality TTS engine that runs entirely in the browser as a Web Worker — no audio ever leaves your machine unless you configure a remote TTS endpoint.
+
+## Available voices
+
+Kokoro.js provides 33 voices across multiple accents and registers. The default voice is **Heart** (`af_heart`).
+
+### American Female
+
+| Voice ID | Name |
+|---|---|
+| `af_heart` | Heart (Default) |
+| `af_alloy` | Alloy |
+| `af_aoede` | Aoede |
+| `af_bella` | Bella |
+| `af_jessica` | Jessica |
+| `af_kore` | Kore |
+| `af_nicole` | Nicole |
+| `af_nova` | Nova |
+| `af_river` | River |
+| `af_sarah` | Sarah |
+| `af_sky` | Sky |
+
+### American Male
+
+| Voice ID | Name |
+|---|---|
+| `am_adam` | Adam |
+| `am_echo` | Echo |
+| `am_eric` | Eric |
+| `am_fenrir` | Fenrir |
+| `am_liam` | Liam |
+| `am_michael` | Michael |
+| `am_onyx` | Onyx |
+| `am_puck` | Puck |
+| `am_santa` | Santa |
+
+### British Female
+
+| Voice ID | Name |
+|---|---|
+| `bf_alice` | Alice (British) |
+| `bf_emma` | Emma (British) |
+| `bf_isabella` | Isabella (British) |
+| `bf_lily` | Lily (British) |
+
+### British Male
+
+| Voice ID | Name |
+|---|---|
+| `bm_daniel` | Daniel (British) |
+| `bm_fable` | Fable (British) |
+| `bm_george` | George (British) |
+| `bm_lewis` | Lewis (British) |
+
+### French
+
+| Voice ID | Name |
+|---|---|
+| `ff_siwis` | Siwis (French) |
+
+### High-pitched
+
+| Voice ID | Name |
+|---|---|
+| `hf_alpha` | HF Alpha (High Pitch) |
+| `hf_beta` | HF Beta (High Pitch) |
+| `hm_omega` | HM Omega (High Pitch) |
+| `hm_psi` | HM Psi (High Pitch) |
+
+## Quantization options
+
+The Kokoro.js model can be loaded at two quantization levels, configured in **Settings → TTS Model**:
+
+| Setting | Speed | Quality | Memory usage |
+|---|---|---|---|
+| `q4` (default) | Faster | Good | Lower |
+| `q8` | Slower | Higher | More RAM required |
+
+Use `q4` for most projects. Switch to `q8` only if you notice audible artifacts in longer scripts or unusual voice names that stress the phoneme model.
+
+<Note>
+  On first use, the Kokoro.js model files are downloaded from the network. This can take a few minutes depending on your connection speed. After the initial download, the model is cached in the browser and loads instantly on subsequent visits.
+</Note>
+
+## Per-slide and batch generation
+
+<Tabs>
+  <Tab title="Per-slide">
+    In the **Voice Settings** tab of the slide editor, each slide has its own **Generate** / **Regenerate** button. Use this to synthesize or refresh the audio for a single slide without affecting the rest of the project.
+
+    You can also record your own voice for a slide using the recording button, which replaces the TTS audio for that slide only.
+  </Tab>
+  <Tab title="Batch">
+    The **Batch Tools** tab provides **Generate All Audio**, which processes every slide in sequence. A progress indicator tracks each slide, and you can cancel the batch at any point.
+
+    Slides that already have audio are regenerated unless they have TTS disabled.
+  </Tab>
+</Tabs>
+
+## Voice settings
+
+The following settings are available per slide in the **Voice Settings** tab:
+
+- **Voice** — select any of the 33 voices listed above; the selected voice overrides the global default for that slide
+- **Speed** — controls the speaking rate; higher values produce faster speech
+- **Per-slide delay** — adds silence in seconds after the TTS audio ends before the next slide begins; useful for pacing
+
+To apply a voice or delay to all slides at once, use the **Apply to all** controls at the top of the Voice Settings tab.
+
+## Remote TTS
+
+If you prefer to use an external TTS API instead of the local Kokoro.js engine, configure a remote endpoint in **Settings → API**. When a remote TTS URL and key are set, audio generation requests are routed to that endpoint rather than the local worker.

@@ -1,0 +1,60 @@
+---
+title: 'Add background music to your video'
+description: 'Layer royalty-free background music from the built-in Incompetech library or upload your own MP3, with per-slide overrides and automatic TTS ducking.'
+---
+
+Background music in Origami AI plays continuously beneath your narration, looping as needed to cover the full video duration. You can choose a track from the built-in royalty-free library powered by Kevin MacLeod's Incompetech collection, or upload your own MP3. Volume, looping, and per-slide muting are all configurable without leaving the editor.
+
+## Adding music
+
+### Upload a custom MP3
+
+In the **Audio Mixing** tab of the slide editor, click the music upload control and select any MP3 file from your device. The file is stored as a blob in the project and is included in `.origami` project exports.
+
+### Browse the royalty-free library
+
+Click **Browse Library** to open the Incompetech music browser. You can filter tracks by:
+
+- **Search query** — matches against title, description, instruments, and mood/feel fields.
+- **Genre** — filter to a specific genre category.
+- **Feel / mood** — filter by descriptive mood tags (e.g., "dramatic", "upbeat").
+- **BPM range** — set minimum and maximum beats per minute.
+- **Maximum duration** — exclude tracks longer than a given length.
+
+Track previews stream through the `/api/music-preview/:filename` proxy endpoint. Click any track to preview it, then click **Use Track** to load it into the project.
+
+<Note>
+  Music previews are routed through a local proxy at `/api/music-preview/:filename` rather than fetching directly from incompetech.com. This avoids browser CORS restrictions that would block direct cross-origin audio requests. Filenames are URL-encoded to handle spaces and special characters.
+</Note>
+
+## Music settings
+
+```typescript
+interface MusicSettings {
+  url?: string;    // URL to an external or locally served audio file
+  blob?: Blob;     // uploaded MP3 stored in memory
+  volume: number;  // playback volume as a multiplier (0.0–1.0)
+  loop?: boolean;  // whether the track loops to cover the full video duration
+  title?: string;  // display name shown in the editor
+}
+```
+
+- **Volume** — controls the gain applied to the music track during render. A value of `1.0` is full volume; `0.3` is a common starting point for background underscore.
+- **Loop** — when enabled, the track repeats from the beginning whenever it ends, ensuring continuous music coverage regardless of video length.
+
+## Per-slide music overrides
+
+Music can be controlled independently on each slide:
+
+- **Disable music for a slide** — set `isMusicDisabled: true` on the slide to mute the background track during that slide's duration. Use this for slides where silence or sound effects are more appropriate than continuous music.
+- **Mute music during video slides** — for slides that use a video file as their media (`type: 'video'`), you can enable `isVideoMusicPaused` to pause background music while the video slide plays. This prevents music from competing with any ambient audio cues in the recorded video.
+
+<Tip>
+  Combine per-slide music overrides with carefully placed transition slides to create dynamic audio pacing. For example, mute music on a key demo slide to let the TTS narration stand alone, then re-enable it on the following summary slide for a more impactful return.
+</Tip>
+
+## Auto-ducking
+
+When a TTS audio clip plays, Origami AI's audio mixer automatically reduces music volume at that moment in the rendered output. This ducking behavior is applied during the audio mix step using gain nodes in the `OfflineAudioContext` render pass. The TTS speech gain and the music gain are mixed together as separate nodes, so the relative volume balance between speech and music is preserved throughout the export.
+
+To adjust how prominent the music is relative to narration, lower the music `volume` value. A setting around `0.2`–`0.4` works well for most tutorial-style content where the narration should remain clearly intelligible.

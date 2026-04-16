@@ -1,0 +1,83 @@
+---
+title: 'Back up and restore Origami AI projects'
+description: 'Export and import Origami AI projects as .origami ZIP archives that bundle slides, media assets, audio files, and music settings into one portable file.'
+---
+
+Origami AI projects can be exported as `.origami` files and later imported on the same or a different device. A `.origami` archive is a standard ZIP file containing a `manifest.json` and all associated binary assets, making it suitable for backup, version control, and cross-device transfer.
+
+## The .origami archive format
+
+A `.origami` file is a ZIP archive with two top-level components:
+
+- **`manifest.json`** — a structured JSON document describing the project, its slides, and references to every asset path inside the archive.
+- **`assets/`** — a directory tree containing the binary files (images, videos, audio, music) referenced by the manifest.
+
+The archive uses DEFLATE compression at level 6, which balances size and speed for typical media payloads.
+
+## Exporting a project
+
+Open the **Actions** menu at the top of the editor, then select **Export Project**. Origami packages the current project and downloads a `.origami` file to your browser's default download location.
+
+The export captures:
+
+- **Slides** — script text, voice selection, transition type, and timing settings for each slide
+- **Media assets** — slide images (PNG/JPG/WebP), video clips (MP4/WebM), and GIF media attached to each slide
+- **Audio files** — generated or recorded TTS audio per slide
+- **Music settings** — background music track, volume, loop setting, and title
+
+## Importing a project
+
+Open the **Actions** menu and select **Import Project**, then choose a `.origami` file. Origami validates the archive and replaces the current project with the imported one.
+
+<Warning>
+  Import is strict by archive format version. Archives produced by a different format version will be rejected with an error. This ensures that the restored project data is always structurally valid and complete.
+</Warning>
+
+<Note>
+  **Global Settings** — defaults configured in the Settings panel such as intro fade duration, default transition, audio normalization, and TTS quantization — are not modified by project import or export. Only the project-level data (slides, assets, music) is transferred.
+</Note>
+
+<Note>
+  To move a project between devices, export it on the source machine, transfer the `.origami` file (USB drive, cloud storage, etc.), and import it on the destination. No additional configuration is needed as long as both installations are running the same archive format version.
+</Note>
+
+## Manifest structure
+
+The `manifest.json` inside every `.origami` archive follows the `ProjectArchiveManifest` interface defined in `projectArchiveService.ts`:
+
+```typescript
+interface ProjectArchiveManifest {
+  magic: 'origami-project';       // identifies the file type
+  formatVersion: number;          // must equal 1; other values are rejected on import
+  metadata: {
+    exportedAt: string;           // ISO 8601 timestamp of when the export was created
+    appVersion: string;           // app version string at export time
+    slideCount: number;           // must match the length of project.slides
+  };
+  project: {
+    slides: ProjectArchiveSlide[];         // one entry per slide
+    musicSettings?: ProjectArchiveMusic;   // optional background music
+  };
+}
+```
+
+Each `ProjectArchiveSlide` entry holds the slide's non-binary data plus optional `AssetReference` objects that point to the corresponding files inside the `assets/` directory:
+
+```typescript
+interface ProjectArchiveSlide {
+  slide: Omit<SlideData, 'dataUrl' | 'mediaUrl' | 'audioUrl'>;
+  assets?: {
+    dataUrl?: AssetReference;    // slide image or still frame
+    mediaUrl?: AssetReference;   // video or GIF media
+    audioUrl?: AssetReference;   // TTS or recorded audio
+  };
+}
+
+interface AssetReference {
+  path: string;      // relative path within the ZIP, e.g. "assets/slides/slide-0/dataUrl.png"
+  mimeType: string;  // MIME type of the stored file
+  size: number;      // byte size of the stored file
+}
+```
+
+The current format version is **1**. Any archive whose `formatVersion` does not equal `1` will fail validation and cannot be imported.

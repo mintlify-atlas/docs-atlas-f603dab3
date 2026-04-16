@@ -1,80 +1,137 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Get started with Origami AI"
+description: "Set up Origami AI locally with Node.js, configure your AI provider or WebLLM, and export your first narrated MP4 video from a PDF slide deck."
 ---
 
-## Get started in three steps
+Origami AI converts static PDF presentations into narrated MP4 videos using AI-generated scripts, browser-based text-to-speech via Kokoro.js, and in-browser rendering with FFmpeg.wasm. Everything runs locally in your browser — no cloud uploads required.
 
-Get your documentation site running locally and make your first customization.
+<Note>
+  You must start the app with `npm run dev`. Do **not** open `index.html` directly in your browser. The dev server sets the `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` headers that FFmpeg.wasm and `SharedArrayBuffer` require to function.
+</Note>
 
-### Step 1: Set up your local environment
+## Set up the project
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/IslandApps/Origami-AI.git && cd Origami-AI
+    ```
+  </Step>
 
-### Step 2: Deploy your changes
+  <Step title="Install dependencies">
+    Requires Node.js >= 20.19.0.
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    ```bash
+    npm install
+    ```
+  </Step>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+  <Step title="Configure environment (optional)">
+    Copy the example file and edit the values you need:
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```bash
+    cp .env.example .env
+    ```
 
-### Step 3: Go live
+    | Variable | Description |
+    | --- | --- |
+    | `VITE_SECRET_KEY` | Random string (16+ chars) used to encrypt client-side storage. |
+    | `CLIENT_URL` | Comma-separated list of allowed CORS origins. Defaults to `http://localhost:5173`. |
+    | `VITE_LLM_API_KEY` | API key baked into the client bundle at build time for your LLM provider. |
+    | `VITE_LLM_BASE_URL` | Base URL for an OpenAI-compatible API (e.g. `https://generativelanguage.googleapis.com/v1beta/openai/`). |
+    | `VITE_LLM_MODEL` | Model name to use by default (e.g. `gemini-2.5-flash`). |
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    All AI settings (`VITE_LLM_API_KEY`, `VITE_LLM_BASE_URL`, `VITE_LLM_MODEL`) can also be configured at any time in the in-app **Settings** panel without modifying `.env`.
+  </Step>
+
+  <Step title="Start the dev server">
+    ```bash
+    npm run dev
+    ```
+  </Step>
+
+  <Step title="Open the app">
+    Navigate to [http://localhost:3000](http://localhost:3000) in **Chrome** or **Microsoft Edge 113+**.
+
+    Firefox Nightly is supported with `dom.webgpu.enabled` enabled. Safari 18+ (macOS Sonoma) is also supported.
+  </Step>
+</Steps>
+
+## Create your first video
+
+<Steps>
+  <Step title="Upload a PDF">
+    Drag and drop your PDF onto the upload area, or click to browse. Origami AI extracts text and converts each page to a slide image automatically.
+  </Step>
+
+  <Step title="Wait for text extraction to complete">
+    A progress indicator shows extraction status. Once complete, each slide displays its extracted text in the editor.
+  </Step>
+
+  <Step title="Configure your AI provider in Settings">
+    Open **Settings** and choose your inference method:
+
+    - **WebLLM** — runs a model locally in your browser using WebGPU. No API key required.
+    - **API** — enter a base URL and API key for any OpenAI-compatible provider (OpenAI, Gemini, OpenRouter, Ollama, etc.).
+  </Step>
+
+  <Step title="Generate scripts">
+    In the **Batch Tools** tab, click **Generate All Scripts**. Origami AI sends each slide's extracted text to your configured AI provider and writes a narration script per slide.
+  </Step>
+
+  <Step title="Generate audio">
+    In the **Batch Tools** tab, click **Generate All Audio**. Origami AI uses Kokoro.js TTS to synthesize speech for each script entirely in your browser.
+  </Step>
+
+  <Step title="Adjust slides in the editor">
+    Use the slide editor to reorder slides, edit scripts, choose per-slide voices, set transitions (fade, slide, wipe, blur, zoom), and configure background music and volume.
+  </Step>
+
+  <Step title="Render the video">
+    Click **Render** and select **720p** or **1080p**. FFmpeg.wasm encodes the video locally with real-time progress. You can cancel rendering at any time.
+  </Step>
+
+  <Step title="Download the MP4">
+    When rendering completes, click **Download** to save the MP4 file to your machine.
+  </Step>
+</Steps>
+
+<Tip>
+  The first time you use WebLLM or Kokoro.js TTS, the app downloads the model weights from the internet. This can take several minutes depending on your connection speed. The models are cached in your browser after the initial download, so subsequent uses are much faster.
+</Tip>
+
+## Available scripts
+
+| Script | Command | Description |
+| --- | --- | --- |
+| Development server | `npm run dev` | Starts the Express + Vite dev server with HMR and required COOP/COEP headers. |
+| Production build | `npm run build` | Compiles and bundles the app for production. |
+| Preview build | `npm run preview` | Serves the production build locally for testing. |
+| Lint | `npm run lint` | Runs ESLint checks across the codebase. |
+
+## Docker alternative
+
+If you prefer a containerized setup, use the included Docker Compose configuration:
+
+```bash
+docker compose up --build
+```
+
+The app is available at [http://localhost:3000](http://localhost:3000) once the container starts. Docker Desktop or Docker Engine must be installed and running.
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Local AI with WebLLM" icon="microchip" href="/configuration/webllm-setup">
+    Set up WebGPU-accelerated local inference with MLC-WebLLM — no API key or internet connection required after the initial model download.
+  </Card>
+  <Card title="Remote API providers" icon="cloud" href="/configuration/api-providers">
+    Connect Origami AI to OpenAI, Gemini, OpenRouter, Ollama, or any OpenAI-compatible API endpoint.
+  </Card>
+  <Card title="PDF upload and processing" icon="file-pdf" href="/workflow/upload-pdf">
+    Learn how PDF.js extracts text and converts pages to high-resolution slide images for use in the editor.
+  </Card>
+  <Card title="Troubleshooting" icon="wrench" href="/deployment/troubleshooting">
+    Resolve common issues with WebGPU detection, FFmpeg.wasm, SharedArrayBuffer errors, and model downloads.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

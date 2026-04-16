@@ -1,0 +1,95 @@
+---
+title: 'Connect remote AI API providers'
+description: 'Configure any OpenAI-compatible API provider in Origami AI, including OpenAI, Google Gemini, OpenRouter, and Ollama, using a base URL and API key.'
+---
+
+Origami AI supports any OpenAI-compatible API provider for narration script generation. Configure a provider by entering its base URL and API key in Settings → API. When a provider is configured and WebLLM is disabled, all AI script operations route through the remote API.
+
+## LLM settings interface
+
+Origami AI stores API credentials using the following structure:
+
+```typescript
+export interface LLMSettings {
+  apiKey: string;
+  baseUrl: string;
+  model: string;
+  useWebLLM?: boolean;
+  webLlmModel?: string;
+}
+```
+
+- `apiKey` — The authentication key for the remote provider.
+- `baseUrl` — The base URL of the OpenAI-compatible endpoint.
+- `model` — The model identifier to use for requests.
+- `useWebLLM` — When `true`, local WebLLM is used instead of the remote API.
+- `webLlmModel` — The local model ID to use when `useWebLLM` is enabled.
+
+## Supported providers
+
+Origami AI works with any provider that exposes an OpenAI-compatible `/chat/completions` endpoint, including:
+
+- **OpenAI** — GPT-4o, GPT-4.1, and other OpenAI models.
+- **Google Gemini** — Gemini 2.5 Flash, Gemini 2.5 Pro, and other Gemini models via the OpenAI-compatible endpoint.
+- **OpenRouter** — A unified gateway that routes to hundreds of models from different providers.
+- **Ollama** — Run open-source models locally on your own machine without a browser GPU.
+- Any other server that implements the OpenAI Chat Completions API.
+
+## How to configure a provider
+
+<Steps>
+  <Step title="Open Settings">
+    Click the settings icon in the Origami AI toolbar.
+  </Step>
+  <Step title="Go to the API section">
+    Expand the **API** settings group.
+  </Step>
+  <Step title="Enter the Base URL">
+    Paste the base URL for your chosen provider. Do not include `/chat/completions` — Origami AI appends this automatically.
+  </Step>
+  <Step title="Enter your API Key">
+    Paste the API key for your provider. Keys are stored in browser local storage and are not sent anywhere other than the configured endpoint.
+  </Step>
+  <Step title="Fetch available models">
+    Click **Fetch Models** to retrieve the list of models available on your provider. Select your preferred model from the dropdown that appears.
+  </Step>
+</Steps>
+
+## Provider base URLs
+
+| Provider | Base URL |
+|---|---|
+| OpenAI | `https://api.openai.com/v1` |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai/` |
+| Ollama (local) | `http://localhost:11434/v1` |
+| OpenRouter | `https://openrouter.ai/api/v1` |
+
+<Note>
+  The **Analyze Video** feature — which uploads a silent MP4 slide and generates a timestamped narration plan — requires specifically the Google Gemini endpoint (`generativelanguage.googleapis.com`). It uses the Gemini Files API for video upload and processing, which is not available through other providers. All other AI script operations work with any OpenAI-compatible provider.
+</Note>
+
+## Build-time API key configuration
+
+For self-hosted or Docker deployments, you can bake API credentials into the client bundle at build time using environment variables. Create a `.env` file based on `.env.example`:
+
+```bash
+# Secure Storage Secret Key
+# Set this to a unique random string for encrypting client-side storage
+# In Dokploy, add this as an environment variable with your secret value
+# Example: VITE_SECRET_KEY=your_unique_random_string_here_at_least_16_chars
+VITE_SECRET_KEY=
+
+# Client URL for CORS
+# Comma-separated list of allowed origins
+CLIENT_URL=http://localhost:5173
+
+# LLM API Configuration
+# The API key is baked into the client bundle at build time
+VITE_LLM_API_KEY=your_api_key_here
+VITE_LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+VITE_LLM_MODEL=gemini-2.5-flash
+```
+
+<Warning>
+  API keys set via `VITE_LLM_API_KEY` are embedded directly into the JavaScript bundle at build time and are visible to anyone who can access the built assets. Do not use production credentials with broad permissions in this way. For deployments where the app is publicly accessible, route AI requests through a server-side proxy that holds the API key and expose only the proxy endpoint to the client.
+</Warning>

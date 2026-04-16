@@ -1,0 +1,78 @@
+---
+title: 'Edit slides in the video editor'
+description: 'Five editor tabs cover scripts, voice settings, audio mixing, batch tools, and slide media — with drag-and-drop reordering and five transition types.'
+---
+
+The video editor is the central workspace in Origami AI. After uploading a PDF and generating narration scripts, you use the editor to fine-tune every aspect of the presentation before rendering — from individual slide scripts and voice choices to background music, transitions, and media replacements.
+
+## Editor tabs
+
+The editor is organized into five tabs. Each tab focuses on a specific dimension of the slide configuration.
+
+### Overview
+
+The Overview tab is the primary editing surface for scripts and slide management.
+
+- **Script editing** — click any slide to open its script for editing; the editor supports both a focused single-slide view and a compact list/grid view for navigating the full project
+- **AI Fix Script** — runs the AI narration generator on the selected slide's current text and replaces the script with the result
+- **Copy / Revert** — copy the current script to the clipboard, or revert it to the original text extracted from the PDF
+- **Preview** — plays back the TTS audio for the selected slide so you can check pacing before rendering
+- **Reorder** — drag slides to change their order in the final video; the new order is reflected immediately in the timeline
+- **List / grid view** — toggle between a stacked list of slides and a grid thumbnail view for quick navigation
+
+### Voice Settings
+
+The Voice Settings tab controls audio generation at the per-slide level.
+
+- **Per-slide voice** — override the global default voice for any individual slide by selecting from the full list of Kokoro.js voices
+- **TTS generation / regeneration** — generate audio for the slide's current script, or regenerate it after making script edits
+- **Voice recording** — record your own voice as a replacement for the TTS audio on any slide
+- **Per-slide delay** — set a silence duration in seconds that is inserted after the TTS audio ends before the next slide appears
+- **Apply-all controls** — push the current voice selection or delay value to every slide in the project at once
+
+### Audio Mixing
+
+The Audio Mixing tab manages background music and volume levels.
+
+- **Default music** — upload a background music track that plays under all slides; set its volume level
+- **Per-slide music** — override the background track for specific slides with a different audio file; each override has its own volume control
+- **Loop** — toggle music looping so the track restarts if it is shorter than the slide's audio duration
+- **Audio visualizer** — a waveform display shows the music track and TTS audio on the same timeline so you can identify overlap or gaps
+- **Video music toggle** — for video slides, you can pause or unmute the video's own audio track independently of the background music
+
+### Batch Tools
+
+The Batch Tools tab provides project-wide operations that run across all slides in sequence.
+
+- **Generate All Audio** — synthesizes TTS audio for every slide that has a script; slides with TTS disabled are skipped
+- **Fix All Scripts** — runs AI narration generation on every slide in order, replacing each script with the result
+- **Revert All Scripts** — restores every slide's script to the original text extracted from the PDF upload
+- **Find & Replace** — performs a text search and replace across all slide scripts simultaneously; useful for correcting a recurring term or updating a product name across the whole presentation
+- **Batch progress / cancel** — a progress bar tracks the current batch operation, and a cancel button stops it after the current slide finishes
+
+### Slide Media
+
+The Slide Media tab controls what visual content appears for each slide in the final video.
+
+- **Replace slide image** — upload a JPG or PNG to replace the rendered PDF page for a slide
+- **Upload MP4 / GIF** — replace a slide's visual with a video or animated GIF; the duration is detected automatically and used for export timing
+- **Media preview** — play back the slide's media directly in the editor to verify it before rendering
+- **Analyze Video** — for silent MP4 slides, sends the video to Google Gemini to generate a timestamped scene narration plan; requires a Gemini API key configured in Settings
+- **Edit Scenes** — opens the full-screen Scene Alignment Editor to review and adjust Gemini-generated scene timestamps, durations, and narration text per scene; supports per-scene and all-scene TTS generation
+
+## Transitions
+
+Each slide can be assigned a transition that plays as the video moves from the previous slide. Set the default transition in **Settings → General**, or override it per slide. The available transition types are:
+
+| Transition | Effect |
+|---|---|
+| `none` | Hard cut with no transition |
+| `fade` | Cross-fade between slides |
+| `slide` | Slides the next frame in from the side |
+| `wipe` | Wipes the new slide across the outgoing one |
+| `blur` | Blurs out the outgoing slide before revealing the next |
+| `zoom` | Zooms into or out of the frame during the transition |
+
+## Drag-and-drop slide ordering
+
+Slides can be reordered by dragging them in the Overview tab. The drag-and-drop system is powered by `@dnd-kit` and supports both the list and grid view layouts. The final render uses the order as displayed in the editor.
